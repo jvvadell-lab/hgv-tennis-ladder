@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { unsealData } from 'iron-session'
+import { leerMantenimiento } from './lib/mantenimientoServidor'
 
 export async function proxy(req: NextRequest) {
-  if (process.env.HGV_MAINTENANCE !== '1') return NextResponse.next()
   const p = req.nextUrl.pathname
-  if (p === '/login' || p === '/api/login' || p === '/api/logout' || p.startsWith('/api/cron/')) return NextResponse.next()
+  if (p === '/login' || p === '/api/login' || p === '/api/logout' || p === '/api/admin/mantenimiento' || p.startsWith('/api/cron/')) return NextResponse.next()
   const secret = process.env.SESSION_SECRET
   const cookie = req.cookies.get('hgv_session')?.value
   if (secret && cookie) {
@@ -13,6 +13,8 @@ export async function proxy(req: NextRequest) {
       if (session.role === 'admin' && session.id && session.nombre) return NextResponse.next()
     } catch { /* invalid session */ }
   }
+  const activo = await leerMantenimiento().catch(() => process.env.HGV_MAINTENANCE === '1')
+  if (!activo) return NextResponse.next()
   if (p === '/admin' || p.startsWith('/admin/')) return NextResponse.redirect(new URL('/login?next=/admin', req.url))
   const headers = {'Cache-Control': 'no-store', 'Retry-After': '3600'}
   if (p.startsWith('/api/')) return NextResponse.json({error:'Portal temporalmente en mantenimiento'}, {status:503, headers})

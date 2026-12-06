@@ -17,6 +17,7 @@ import {
   finDelDiaEnCaracas, formatearFechaCorta, minutosDesdeMedianocheEnCaracas,
 } from '@/lib/tiempo'
 import { ESTADOS_RESERVA_OCUPAN_CANCHA } from '@/lib/reservas'
+import MantenimientoAdmin from './MantenimientoAdmin'
 import PatrocinantesAdmin from './PatrocinantesAdmin'
 
 const supabase = createClient(
@@ -2467,6 +2468,7 @@ export default function AdminPage() {
                   </div>
                 )}
               </div>
+              {session?.role === 'admin' && !esAdminLimitado && <MantenimientoAdmin />}
               {!esAdminLimitado && <PatrocinantesAdmin />}
               <div style={{ background: 'var(--color-chalk)', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 10px rgba(0,0,0,0.08)' }}>
                 <h3 style={{ color: 'var(--color-ink)', marginTop: 0 }}>👋 Bienvenido al Panel de Administración</h3>
