@@ -334,3 +334,37 @@ describe('formato cuadros (SPEC §16)', () => {
     expect(avanceLlave(cerrado('S4'), llave).cambios).toEqual([{ tipo: 'asignar', partidoId: 'F2', lado: 'b', inscripcionId: 'x' }])
   })
 })
+
+describe('Pro Set infantil a ocho juegos', () => {
+  const resultado = (sets: SetJugado[], retiro = false) =>
+    evaluarReporte(base, { sets, tipoResultado: retiro ? 'retiro' : 'normal', retiradaInscripcionId: retiro ? 'a' : null }, 8)
+
+  it('acepta victorias directas con dos juegos de ventaja', () => {
+    expect(resultado([set(1, 8, 6)])).toEqual({ ok: true, ganador: 'a' })
+    expect(resultado([set(1, 0, 8)])).toEqual({ ok: true, ganador: 'b' })
+  })
+
+  it('acepta ambos lados del tie-break estándar y los puntos extra', () => {
+    expect(resultado([set(1, 8, 7, { tiebreak_retador: 7, tiebreak_retado: 0 })])).toEqual({ ok: true, ganador: 'a' })
+    expect(resultado([set(1, 7, 8, { tiebreak_retador: 8, tiebreak_retado: 10 })])).toEqual({ ok: true, ganador: 'b' })
+  })
+
+  it('rechaza un desempate ausente, invertido, incompleto o marcado como Super Tie-break', () => {
+    const puntos = { tiebreak_retador: 7, tiebreak_retado: 5 }
+    for (const marcador of [
+      set(1, 8, 7),
+      set(1, 7, 8, puntos),
+      set(1, 8, 7, { ...puntos, tiebreak_retado: 6 }),
+      set(1, 8, 7, { ...puntos, es_super_tiebreak: true }),
+      set(1, 8, 6, puntos),
+      set(1, 9, 8, puntos),
+      set(1, 9, 7),
+      set(1, 7, 7),
+    ]) expect(resultado([marcador])).toMatchObject({ ok: false })
+    expect(resultado([set(1, 8, 6), set(2, 8, 6)])).toMatchObject({ ok: false })
+  })
+
+  it('permite un retiro con el set inconcluso en 7-7', () => {
+    expect(resultado([set(1, 7, 7, { completo: false })], true)).toEqual({ ok: true, ganador: 'b' })
+  })
+})

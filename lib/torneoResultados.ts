@@ -72,15 +72,25 @@ export function validarShortSets(sets: unknown, retiro: boolean): string | null 
   return retiro || a===2 || b===2 ? null : 'Falta completar el partido'
 }
 
+export function marcadorSetInfantil(a: number, b: number, limite: number) {
+  const mayor = Math.max(a, b)
+  const menor = Math.min(a, b)
+  const empate = limite === 8 ? 7 : limite
+  return {
+    tieBreak: mayor === empate + 1 && menor === empate,
+    directo: mayor === limite && menor < empate,
+    maximo: empate + 1,
+  }
+}
+
 export function validarSetInfantil(sets: unknown, limite: number, retiro: boolean): string | null {
   if (!Array.isArray(sets) || sets.length !== 1) return 'Carga un único set'
   const s = sets[0] as SetJugado
   if (!s || s.numero !== 1 || s.es_super_tiebreak) return 'Set inválido'
   const a = s.games_j1, b = s.games_j2
-  if (![a,b].every(n => Number.isInteger(n) && n >= 0 && n <= limite+1)) return 'Games inválidos'
+  const { tieBreak: tb, directo, maximo } = marcadorSetInfantil(a, b, limite)
+  if (![a,b].every(n => Number.isInteger(n) && n >= 0 && n <= maximo)) return 'Games inválidos'
   const x = s.tiebreak_retador, y = s.tiebreak_retado
-  const tb = Math.max(a,b) === limite+1 && Math.min(a,b) === limite
-  const directo = Math.max(a,b) === limite && Math.min(a,b) < limite
   if (tb) {
     if (typeof x !== 'number' || typeof y !== 'number' || ![x,y].every(n=>Number.isInteger(n)&&n>=0) || Math.max(x,y)!==Math.max(7,Math.min(x,y)+2) || (a>b)!==(x>y) || !s.completo) return 'Tie-break a 7 con diferencia de 2 y ganador correcto'
     return null

@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { validarSetInfantil, validarShortSets } from '@/lib/torneoResultados'
+import { marcadorSetInfantil, validarSetInfantil, validarShortSets } from '@/lib/torneoResultados'
 import { construirSets, pideTiebreak, type CampoSet, type SetJugado } from '@/lib/resultados'
 
 // Formulario del marcador de un partido de torneo (2 sets + Super Tiebreak
@@ -55,8 +55,8 @@ export default function FormMarcadorTorneo({ nombreA, nombreB, inscripcionA, ins
     })() : limiteInfantil ? ((): { error: string } | { sets: SetJugado[] } => {
       const a = Number(set1.golesRetador), b = Number(set1.golesRetado)
       if (!set1.golesRetador.trim() || !set1.golesRetado.trim()) return { error: 'Introduce ambos games' }
-      const tb = Math.max(a,b) === limiteInfantil+1 && Math.min(a,b) === limiteInfantil
-      const sets = [{ numero: 1, games_j1: a, games_j2: b, completo: tb || (Math.max(a,b) === limiteInfantil && Math.min(a,b) < limiteInfantil), ...(tb ? { tiebreak_retador: Number(set1.tbRetador), tiebreak_retado: Number(set1.tbRetado) } : {}) }]
+      const { tieBreak: tb, directo } = marcadorSetInfantil(a, b, limiteInfantil)
+      const sets = [{ numero: 1, games_j1: a, games_j2: b, completo: tb || directo, ...(tb ? { tiebreak_retador: Number(set1.tbRetador), tiebreak_retado: Number(set1.tbRetado) } : {}) }]
       if (tb && (!set1.tbRetador?.trim() || !set1.tbRetado?.trim())) return { error: 'Introduce ambos puntos del tie-break' }
       const error = validarSetInfantil(sets, limiteInfantil, retiro)
       return error ? { error } : { sets }
@@ -78,7 +78,7 @@ export default function FormMarcadorTorneo({ nombreA, nombreB, inscripcionA, ins
       <td style={{ paddingRight: '10px', fontSize: '13px', fontWeight: 600 }}>{titulo}</td>
       <td><input inputMode="numeric" aria-label={`${titulo} ${nombreA}`} value={c.golesRetador} onChange={(e) => set({ ...c, golesRetador: e.target.value })} style={num} /></td>
       <td><input inputMode="numeric" aria-label={`${titulo} ${nombreB}`} value={c.golesRetado} onChange={(e) => set({ ...c, golesRetado: e.target.value })} style={num} /></td>
-      {conTb && (limiteInfantil ? Math.max(Number(c.golesRetador),Number(c.golesRetado)) === Math.abs(limiteInfantil)+1 && Math.min(Number(c.golesRetador),Number(c.golesRetado)) === Math.abs(limiteInfantil) : pideTiebreak(c.golesRetador, c.golesRetado)) && (
+      {conTb && (limiteInfantil ? marcadorSetInfantil(Number(c.golesRetador), Number(c.golesRetado), Math.abs(limiteInfantil)).tieBreak : pideTiebreak(c.golesRetador, c.golesRetado)) && (
         <td style={{ fontSize: '12px', paddingLeft: '8px' }}>
           TB <input inputMode="numeric" aria-label={`Tie-break ${titulo} ${nombreA}`} value={c.tbRetador} onChange={(e) => set({ ...c, tbRetador: e.target.value })} style={{ ...num, width: '40px' }} />
           {' '}<input inputMode="numeric" aria-label={`Tie-break ${titulo} ${nombreB}`} value={c.tbRetado} onChange={(e) => set({ ...c, tbRetado: e.target.value })} style={{ ...num, width: '40px' }} />
@@ -103,7 +103,7 @@ export default function FormMarcadorTorneo({ nombreA, nombreB, inscripcionA, ins
           {(corto || !limiteInfantil) && fila(corto ? 'TB decisivo' : 'Super TB', st, setSt, false)}
         </tbody>
       </table>
-      <p style={{ fontSize: '12px', color: '#666', margin: '4px 0 8px 0' }}>{corto ? 'Dos Short Sets a 4, punto de oro. 5-3 válido; en 4-4 TB a 7 (registra 5-4). En 1-1 TB decisivo a 7, diferencia de 2.' : limiteInfantil ? `Set a ${limiteInfantil} games, punto de oro. En ${limiteInfantil}-${limiteInfantil}, TB a 7 con diferencia de 2; registra ${limiteInfantil+1}-${limiteInfantil} o al revés.` : 'El Super Tiebreak (a 10) solo si quedan 1 set a 1. Si un set termina 7-6, carga también su tie-break (ej. 7-6 con TB 7-4).'}</p>
+      <p style={{ fontSize: '12px', color: '#666', margin: '4px 0 8px 0' }}>{corto ? 'Dos Short Sets a 4, punto de oro. 5-3 válido; en 4-4 TB a 7 (registra 5-4). En 1-1 TB decisivo a 7, diferencia de 2.' : limiteInfantil === 8 ? 'Pro Set a 8 juegos con dos de ventaja. En 7-7, tie-break a 7 puntos con dos de ventaja. Registra 8-7 o 7-8 y los puntos del desempate.' : limiteInfantil ? `Set a ${limiteInfantil} games, punto de oro. En ${limiteInfantil}-${limiteInfantil}, TB a 7 con diferencia de 2; registra ${limiteInfantil+1}-${limiteInfantil} o al revés.` : 'El Super Tiebreak (a 10) solo si quedan 1 set a 1. Si un set termina 7-6, carga también su tie-break (ej. 7-6 con TB 7-4).'}</p>
       <label style={{ fontSize: '13px', display: 'flex', gap: '6px', alignItems: 'center' }}>
         <input type="checkbox" checked={retiro} onChange={(e) => setRetiro(e.target.checked)} /> Hubo un retiro (carga lo jugado hasta ese momento)
       </label>

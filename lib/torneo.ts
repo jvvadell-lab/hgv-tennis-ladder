@@ -30,7 +30,7 @@ export const LLAVE_DESDE = ['cuartos', 'semis'] as const
 export type LlaveDesde = (typeof LLAVE_DESDE)[number]
 
 // Formato de partido de la categoría (SPEC §14.1). Adultos: dos_sets_stb.
-export const FORMATOS_PARTIDO = ['dos_sets_stb', 'un_set_6_tb', 'festival_4games'] as const
+export const FORMATOS_PARTIDO = ['dos_sets_stb', 'un_set_6_tb', 'festival_4games', 'pro_set_8_tb'] as const
 export type FormatoPartido = (typeof FORMATOS_PARTIDO)[number]
 
 // Formato de la llave de la categoría (SPEC §16). 'normal' = grupos y una
