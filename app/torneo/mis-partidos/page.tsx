@@ -18,6 +18,7 @@ import LineaMonto from '@/app/components/LineaMonto'
 type Partido = {
   id: string
   categoria_nombre: string
+  limite_infantil?: number
   formato_llave: FormatoLlave
   fase: Fase
   grupo_letra: string | null
@@ -233,6 +234,7 @@ export default function MisPartidos() {
                     </label>
                   )}
                   <FormMarcadorTorneo
+                    limiteInfantil={p.limite_infantil}
                     nombreA={p.nombre_a ?? 'A'}
                     nombreB={p.nombre_b ?? 'B'}
                     inscripcionA={p.equipo_a!}
